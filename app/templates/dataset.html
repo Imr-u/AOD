@@ -4,7 +4,7 @@
 {% block content %}
 <section class="detail-hero">
     <div class="container">
-        <a href="/" class="back-link">← All Datasets</a>
+        <a href="{{ base }}/" class="back-link">← All Datasets</a>
         <div class="detail-header">
             <span class="file-badge {{ dataset.file_type|lower }}">{{ dataset.file_type }}</span>
             <h1>{{ dataset.name }}</h1>
@@ -18,34 +18,68 @@
             </div>
             <div class="meta-item">
                 <span class="meta-label">File Size</span>
-                <span class="meta-value">{{ dataset.file_size_kb }} KB</span>
+                <span class="meta-value">{% if dataset.files %}{{ "%.1f"|format(dataset.file_size_kb / 1024) }} MB{% else %}{{ dataset.file_size_kb }} KB{% endif %}</span>
             </div>
             <div class="meta-item">
                 <span class="meta-label">Format</span>
-                <span class="meta-value">{{ dataset.file_type }}</span>
+                <span class="meta-value">{{ dataset.file_type }}{% if dataset.files %} ({{ dataset.files|length }} files){% endif %}</span>
             </div>
             <div class="meta-item">
                 <span class="meta-label">Last Updated</span>
                 <span class="meta-value">{{ dataset.last_updated }}</span>
             </div>
         </div>
+        {% if not dataset.files %}
         <div class="download-buttons">
-            <a href="/datasets/{{ dataset.id }}/download" class="download-btn raw">
+            <a href="{{ base }}{{ dataset.download_url }}" class="download-btn raw" download>
                 ↓ Download Raw
             </a>
             {% if dataset.has_cleaned %}
-            <a href="/datasets/{{ dataset.id }}/download/clean" class="download-btn clean">
+            <a href="{{ base }}{{ dataset.clean_url }}" class="download-btn clean" download>
                 ✦ Download Cleaned
             </a>
             {% endif %}
         </div>
+        {% endif %}
     </div>
 </section>
+
+{% if dataset.files %}
+<section class="preview">
+    <div class="container">
+        <h2>Files</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>File</th>
+                        <th>Contents</th>
+                        <th>Rows</th>
+                        <th>Size</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in dataset.files %}
+                    <tr>
+                        <td>{{ f.name }}</td>
+                        <td>{{ f.label }}</td>
+                        <td>{{ "{:,}".format(f.rows) }}</td>
+                        <td>{% if f.size_kb > 1024 %}{{ "%.1f"|format(f.size_kb / 1024) }} MB{% else %}{{ f.size_kb }} KB{% endif %}</td>
+                        <td><a href="{{ base }}{{ f.url }}" download>↓ Download</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endif %}
 
 {% if dataset.file_type == "CSV" and dataset.preview %}
 <section class="preview">
     <div class="container">
-        <h2>Preview <span>(first 10 rows)</span></h2>
+        <h2>Preview <span>(first 10 rows{% if dataset.files %} of {{ dataset.files[0].name }}{% endif %})</span></h2>
         <div class="table-wrap">
             <table>
                 <thead>

@@ -1,0 +1,55 @@
+name: Build and deploy site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "30 3 * * 1"   # Mondays 03:30 UTC, picks up new Jiji data
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # full history so "last updated" can use commit dates
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Imr-u/JIJI_Replica
+          path: jiji-src
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements-build.txt
+
+      - run: python build_site.py --out site --jiji-dir jiji-src/data/jiji/export
+        env:
+          BASE_URL: /AOD
+          SITE_URL: https://imr-u.github.io/AOD
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

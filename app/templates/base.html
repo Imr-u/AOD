@@ -7,18 +7,18 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="{{ base }}/static/style.css">
 </head>
 <body>
     <header class="site-header">
         <div class="container">
-            <a href="/" class="logo">
-                <img src="/static/logo.png" alt="AOD Logo" class="logo-img">
+            <a href="{{ base }}/" class="logo">
+                <img src="{{ base }}/static/logo.png" alt="AOD Logo" class="logo-img">
                 <span class="logo-text">African Open Datasets</span>
             </a>
             <nav>
-                <a href="/">Datasets</a>
-                <a href="/datasets">API</a>
+                <a href="{{ base }}/">Datasets</a>
+                <a href="{{ base }}/api/datasets.json">API</a>
             </nav>
         </div>
     </header>
